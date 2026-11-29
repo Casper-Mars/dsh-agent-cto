@@ -4,7 +4,7 @@
  * 断言分三层：
  *   1. 外层形状：恰好一个 `insert` 条目，且**没有任何**直接挂在外层的覆盖条目；
  *   2. 插入顺序与身份：领域插件 / preset 注册表 / 唯一 preset，id 顺序固定；
- *   3. 工具面：恰好 16 项（角色资产 + 呈现方式 + echuan/task 子路径 + 8 个工具 + plan-mode 组 + workflow 组），顺序固定；
+ *   3. 工具面：恰好 17 项（角色资产 + 呈现方式 + echuan/task 子路径 + 8 个工具 + plan-mode 组 + workflow 组 + compaction 组），顺序固定；
  *   4. 工具面只允许 tool-todo、tool-subagent、tool-presentation 与 cordis:group 带 config，其余工具带 config 即失败（防误加覆盖）。
  *
  * 结构断言一律走真实 YAML 解析（`yaml` 包），不用正则猜结构；只有「全文禁词」
@@ -40,6 +40,7 @@ const EXPECTED_PLUGINS = [
   { id: 'tool-subagent-control', name: '@deepseek-ai/dsh-tool-subagent-control' },
   { id: 'planning', name: 'cordis:group' },
   { id: 'workflow', name: 'cordis:group' },
+  { id: 'compaction', name: 'cordis:group' },
 ] as const
 
 interface PatchPlugin {
@@ -132,17 +133,17 @@ describe('cordis.patch.yml preset 配置', () => {
     expect((config.description as string).trim()).not.toBe('')
   })
 
-  it('preset-cto 的 plugins 恰好 15 项，id / name 顺序与契约一致', () => {
+  it('preset-cto 的 plugins 恰好 17 项，id / name 顺序与契约一致', () => {
     const plugins = presetPlugins()
-    expect(plugins).toHaveLength(16)
+    expect(plugins).toHaveLength(17)
     expect(plugins.map((item) => item.id)).toEqual(EXPECTED_PLUGINS.map((item) => item.id))
     expect(plugins.map((item) => item.name)).toEqual(EXPECTED_PLUGINS.map((item) => item.name))
   })
 
-  it('数量守卫：preset-cto 的 plugins 恰好 16 项', () => {
+  it('数量守卫：preset-cto 的 plugins 恰好 17 项', () => {
     const plugins = presetPlugins()
-    expect(plugins.length, `工具数不足 16（当前 ${plugins.length} 项）`).toBeGreaterThanOrEqual(16)
-    expect(plugins.length, `工具数超过 16（当前 ${plugins.length} 项）`).toBeLessThanOrEqual(16)
+    expect(plugins.length, `工具数不足 17（当前 ${plugins.length} 项）`).toBeGreaterThanOrEqual(17)
+    expect(plugins.length, `工具数超过 17（当前 ${plugins.length} 项）`).toBeLessThanOrEqual(17)
   })
 
   it('tool-presentation 固定 ptc 呈现方式', () => {
@@ -158,7 +159,7 @@ describe('cordis.patch.yml preset 配置', () => {
   })
 
   it('除 tool-todo / tool-subagent / cordis:group 外不得带 config（防止误加覆盖）', () => {
-    const groups = new Set(['planning', 'workflow'])
+    const groups = new Set(['planning', 'workflow', 'compaction'])
     const withConfig = new Set(['tool-todo', 'tool-subagent', 'tool-subagent-fork', 'tool-presentation'])
     const others = presetPlugins().filter((item) => !withConfig.has(String(item.id)) && !groups.has(String(item.id)))
     expect(others.length).toBeGreaterThan(0)
