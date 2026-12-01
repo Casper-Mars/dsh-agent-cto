@@ -23,7 +23,7 @@
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
-/** 期望随包发布的 15 个领域 Skill（真源是 `scripts/verify-install.mjs`，由单测对齐）。 */
+/** 期望随包发布的 12 个领域 Skill（真源是 `scripts/verify-install.mjs`，由单测对齐）。 */
 export const EXPECTED_SKILLS = [
   'cto-adr',
   'architect-tech-spec',
@@ -36,13 +36,10 @@ export const EXPECTED_SKILLS = [
   'cto-standards',
   'cto-harness-audit',
   'dev-task-plan',
-  'ui-design',
-  'ui-prototype',
-  'ui-handoff',
   'maintainer',
 ]
 
-/** 期望注册的 1 个本角色 agent preset（`designer` 走子 agent 委派路径，不在本探针断言内）。 */
+/** 期望注册的 1 个本角色 agent preset（界面设计角色已迁到 `dsh-agent-uiux`）。 */
 export const EXPECTED_PRESETS = ['cto']
 
 /** 主会话默认 preset（`agent-preset-registry.default`）。 */

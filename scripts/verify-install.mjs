@@ -6,8 +6,8 @@
  * 旧版的「安装目录」硬编码与 `--home` / 环境变量默认推导已随任务-05 删除；
  * `--assets <dir>` 只用于手工核查其它资产目录，不再是默认路径。
  *
- * 检查清单是本文件的唯一真源：`EXPECTED_SKILLS`（15 个）+ `EXPECTED_ASSETS`（16 个）
- * + `EXPECTED_REFERENCES`（21 个）= 52 项，与包内三个 Skill 的实际布局逐项对应。
+ * 检查清单是本文件的唯一真源：`EXPECTED_SKILLS`（12 个）+ `EXPECTED_ASSETS`（13 个）
+ * + `EXPECTED_REFERENCES`（18 个）= 43 项，与包内 Skill 的实际布局逐项对应。
  * 新增 / 删除随包文件时必须同步本清单与 `tests/verify-install.spec.ts` 的计数断言。
  *
  * 退出码：全 PASS 为 0，有 FAIL 为 1，参数 / 环境错误（目录不存在、未知参数）为 2。
@@ -32,9 +32,6 @@ export const EXPECTED_SKILLS = [
   'cto-standards',
   'cto-harness-audit',
   'dev-task-plan',
-  'ui-design',
-  'ui-prototype',
-  'ui-handoff',
   'maintainer',
 ]
 
@@ -58,9 +55,6 @@ export const EXPECTED_ASSETS = [
   { skill: 'cto-standards', file: 'assets/rfc-template.md' },
   { skill: 'cto-harness-audit', file: 'assets/harness-report.md' },
   { skill: 'dev-task-plan', file: 'assets/task-plan-template.md' },
-  { skill: 'ui-design', file: 'assets/screen-spec.md' },
-  { skill: 'ui-prototype', file: 'assets/shot-plan.md' },
-  { skill: 'ui-handoff', file: 'assets/handoff-note.md' },
   { skill: 'maintainer', file: 'assets/triage-note.md' },
 ]
 
@@ -84,9 +78,6 @@ export const EXPECTED_REFERENCES = [
   { skill: 'cto-harness-audit', file: 'references/harness-domains.md' },
   { skill: 'dev-task-plan', file: 'references/checklists.md' },
 
-  { skill: 'ui-design', file: 'references/checklist.md' },
-  { skill: 'ui-prototype', file: 'references/viewports.md' },
-  { skill: 'ui-handoff', file: 'references/card-fields.md' },
   { skill: 'maintainer', file: 'references/checklist.md' },
 ]
 export const EXPECTED_FILES = [...EXPECTED_ASSETS, ...EXPECTED_REFERENCES]

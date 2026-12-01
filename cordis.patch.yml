@@ -6,8 +6,12 @@
 # 角色资产（领域 Skill）不在宿主层：preset 的 plugins 首项挂 `dsh-agent-cto/assets`，
 # 注册进该 preset 的 scope 层，单 host 装多个角色包时技能不会并成一份。
 #
-# 结构由 tests/patch.spec.ts 断言：恰好一个 insert、三条装配、15 项工具面；
-# 只有 tool-todo 带 config，其余工具带 config 会被测试拒绝。
+# 界面设计角色已独立为 `dsh-agent-uiux` 包：本包不再声明 `designer` preset，
+# 也不再保留 delegate → designer 的派发通道；跨角色协作走驿传派单。
+#
+# 结构由 tests/patch.spec.ts 断言：恰好一个 insert、两条装配、16 项工具面；
+# 只有 tool-todo / tool-presentation / tool-subagent-fork 与 cordis:group 带 config，
+# 其余工具带 config 会被测试拒绝。
 # 硬约束：`registry.default` 只能由一个角色包写（本包持有）；其他角色包合并时关闭。
 
 - insert:
@@ -53,15 +57,6 @@
             name: '@deepseek-ai/dsh-tool-web'
           - id: tool-schedule
             name: '@deepseek-ai/dsh-tool-schedule'
-          - id: tool-subagent
-            name: '@deepseek-ai/dsh-tool-subagent'
-            config:
-              provider: spawn
-              toolName: delegate
-              agentPreset: designer
-              allowedAgentPresets:
-                - designer
-              maxDepth: 2
           - id: tool-subagent-fork
             name: '@deepseek-ai/dsh-tool-subagent'
             config:
@@ -120,24 +115,3 @@
                   thresholdChars: 8192
                   headChars: 4096
                   tailChars: 1024
-
-    - id: preset-designer
-      name: '@deepseek-ai/dsh-agent-preset'
-      config:
-        id: designer
-        name: 设计师
-        description: 界面设计：token、屏规格、效果图与交接。
-        order: 40
-        plugins:
-          - id: designer-assets
-            name: dsh-agent-cto/assets/designer
-          - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
-          - id: tool-bash
-            name: '@deepseek-ai/dsh-tool-bash'
-          - id: tool-skill
-            name: '@deepseek-ai/dsh-tool-skill'
-          - id: tool-todo
-            name: '@deepseek-ai/dsh-tool-todo'
-            config:
-              allowParallelInProgress: false

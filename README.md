@@ -5,11 +5,14 @@
 `dsh-agent-cto` 是 dsh 的 **CTO（技术决策者 + 架构师）领域原生单包**：装这一个包，就能得到
 
 - **CTO persona**：由 preset 层的 `cto-assets` 注册进该 preset 的 system prompt，随 preset 组合启停；
-- **15 个只读领域 Skill**：决策、设计、评审、治理、拆任务五类职责，随包发布在
+- **12 个只读领域 Skill**：决策、技术设计、评审、治理、拆任务五类职责，随包发布在
   `skills/`，由 **preset 层**的 `dsh-agent-cto/assets` 注册进该 preset 的 scope；
-- **2 个 agent preset**：`cto`（主会话默认）与 `designer`（界面设计角色），由 `cordis.patch.yml` 装配。
+- **1 个 agent preset**：`cto`（主会话默认），由 `cordis.patch.yml` 装配。
 
-五类职责顺序固定、不许跳步：决策 → 设计 → 评审 → 治理 → 拆任务。不下场编码、不改业务代码；
+界面设计（UI/UX）已独立为 `dsh-agent-uiux` 包：本包不再声明 `designer` preset，
+也不保留 delegate → designer 的派发通道；跨角色协作走驿传派单。
+
+五类职责顺序固定、不许跳步：决策 → 技术设计 → 评审 → 治理 → 拆任务。不下场编码、不改业务代码；
 方案不写排期与人日，任务计划不写文件名、函数名、提交顺序。零外部核心依赖：`peerDependencies` 里的 `@deepseek-ai/*` 只提供类型与运行时
 服务契约，由 dsh 侧提供，用户无需单独安装。Skill 为**原生只读**：正文只来自包内 `skills/`，
 不写盘、不被改写。
@@ -55,11 +58,8 @@ Skill）与 `agent-preset-registry.default: cto`。宿主层不再有 `cto-domai
 | `cto-harness-audit` | Harness 审查、工具链覆盖、Agent 开发环境能力评估 | Harness 报告：能力矩阵 + 缺口 |
 | `dev-task-plan` | 拆开发任务、给开发人员分工、排依赖与里程碑、协调并行开发 | 开发任务计划：任务清单、负责人、依赖 DAG、里程碑、任务级验收、集成点与风险 |
 | `maintainer` | 检查、处理、修复、回复或关闭仓库 issue | 分诊判断 + 带料交接单 |
-| `ui-design` | 新建设计、重做界面、产出设计契约或交付 design 卡 | design/ 实例：tokens / components / screens / flows |
-| `ui-prototype` | 已有设计实例与 tokens，需要出截图供人工验收或视觉回归 | 三视口 × 状态矩阵效果图 |
-| `ui-handoff` | 提交 design 卡、拆 dev 卡或验收 dev 实现 | 交接契约：design_ref、屏与状态清单、验收口径 |
 
-十五个技能的 `description` 与 `whenToUse` **路由互斥**：任一技能的描述里不得出现其它技能名
+十二个技能的 `description` 与 `whenToUse` **路由互斥**：任一技能的描述里不得出现其它技能名
 （`tests/domain.spec.ts` 机械校验，§10 L4′）。随包 `references/` 与 `assets/` 的每个文件都必须在
 对应 `SKILL.md` 正文被点名，且正文点名的路径必须真实存在（双向校验）。
 
@@ -71,7 +71,7 @@ Skill）与 `agent-preset-registry.default: cto`。宿主层不再有 `cto-domai
 pnpm typecheck        # tsc --noEmit
 pnpm test             # vitest run：11 个 spec、212 个用例
 pnpm build            # 产出 dist-server/（含 cordis.patch.yml 副本）
-pnpm verify:install   # 52/52 PASS：15 个 SKILL.md + 16 个 assets + 21 个 references
+pnpm verify:install   # 43/43 PASS：12 个 SKILL.md + 13 个 assets + 18 个 references
 make check            # build → test → verify → pack
 ```
 
@@ -80,7 +80,7 @@ make check            # build → test → verify → pack
 | `pnpm typecheck` | 退出码 0，无类型错误 |
 | `pnpm test` | **212 passed**、0 failed、0 skipped，退出码 0 |
 | `pnpm build` | 退出码 0，产出 `dist-server/index.js` 与 `dist-server/cordis.patch.yml` |
-| `pnpm verify:install` | 52 行 `PASS`、退出码 0；任一 `FAIL` 退出码 1；目录 / 参数错误退出码 2 |
+| `pnpm verify:install` | 43 行 `PASS`、退出码 0；任一 `FAIL` 退出码 1；目录 / 参数错误退出码 2 |
 | `make check` | 上述 build / test / verify 全通过，且 `npm pack --dry-run` 清单正常 |
 
 `verify:install` 默认检查**包内** `skills/`，不需要安装到 profile；`--assets <dir>` 仅用于手工
@@ -98,7 +98,7 @@ node scripts/verify-install.mjs --assets /path/to/skills
 ├─ .npmrc                        # pnpm 安装策略
 ├─ LICENSE                       # Apache-2.0
 ├─ Makefile                      # make check / stage-dry / publish
-├─ cordis.patch.yml              # bundle patch：注册表默认值 + preset-cto + preset-designer
+├─ cordis.patch.yml              # bundle patch：注册表默认值 + preset-cto
 ├─ package.json                  # dsh.bundle.patch 指向 cordis.patch.yml；files 含 skills/
 ├─ pnpm-lock.yaml
 ├─ pnpm-workspace.yaml
@@ -108,12 +108,12 @@ node scripts/verify-install.mjs --assets /path/to/skills
 ├─ src/
 │  ├─ index.ts                   # 包入口：re-export 插件三要素与领域数据
 │  ├─ plugin.ts                  # 领域工具函数（日志 / 服务探测 / Skill 注册）；宿主层不再装配
-│  ├─ assets.ts                  # preset 层插件：注册 CTO persona + 15 个 Skill
-│  ├─ domain.ts                  # CTO_DOMAIN：id / version / displayName / persona / 15 个 Skill 元数据
+│  ├─ assets.ts                  # preset 层插件：注册 CTO persona + 12 个 Skill
+│  ├─ domain.ts                  # CTO_DOMAIN：id / version / displayName / persona / 12 个 Skill 元数据
 │  ├─ persona.ts                 # CTO_PERSONA：CTO 的全部行为规则（人设唯一来源，≤ 90 行）
 │  └─ firmware.ts                # SKILL.md 读取 / frontmatter 解析 / SkillRegistration 构造
 ├─ dist-server/                  # 构建产物：pnpm build 生成，git 忽略，不手工编辑
-├─ skills/                       # 唯一的 Skill 源（15 个只读 Skill，随包发布）
+├─ skills/                       # 唯一的 Skill 源（12 个只读 Skill，随包发布）
 │  ├─ cto-adr/
 │  │  ├─ SKILL.md
 │  │  ├─ assets/                 # adr-template.md / roadmap-template.md
@@ -132,7 +132,7 @@ node scripts/verify-install.mjs --assets /path/to/skills
 │     └─ references/checklists.md
 ├─ scripts/
 │  ├─ copy-assets.mjs            # 把 cordis.patch.yml 复制进 dist-server/
-│  └─ verify-install.mjs         # 52 项包内自检（CLI + 导出纯函数）
+│  └─ verify-install.mjs         # 43 项包内自检（CLI + 导出纯函数）
 ├─ tests/                        # 5 个 spec：domain / plugin / patch / firmware-registration / verify-install
 ├─ AGENTS.md
 └─ README.md
@@ -141,7 +141,7 @@ node scripts/verify-install.mjs --assets /path/to/skills
 ### 运行时装配
 
 1. `cordis.patch.yml` 插入 `agent-preset-registry`（default=`cto`）与 preset `cto`；
-2. preset 首项挂 `dsh-agent-cto/assets`：它在每个 agent 的 scope 里注册 15 个 Skill（正文读
+2. preset 首项挂 `dsh-agent-cto/assets`：它在每个 agent 的 scope 里注册 12 个 Skill（正文读
    `skills/<name>/SKILL.md`）与 CTO persona（`deployment:persona-prefix` 槽位）；
    注册中途失败原子回滚，卸载按 LIFO 反注册；
 3. persona 与 Skill 都落在 **preset 层**：单 host 装多个角色包时不会并成一份，

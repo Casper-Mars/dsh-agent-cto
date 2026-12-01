@@ -18,13 +18,12 @@ import { describe, expect, it } from 'vitest'
 import { CTO_DOMAIN } from '../src/domain'
 import { parseFirmwareSkillMarkdown } from '../src/firmware'
 import { CTO_PERSONA } from '../src/persona'
-import { DESIGNER_PERSONA } from '../src/persona-designer'
 
 /** 包根：源码态 `tests/` 的上一级。 */
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SKILLS_ROOT = path.join(REPO_ROOT, 'skills')
 
-/** 期望的 Skill（顺序 = 决策 → 设计 → UI → 拆任务）。 */
+/** 期望的 Skill（顺序 = 决策 → 技术设计 → 评审 → 治理 → 拆任务）。 */
 const EXPECTED_SKILL_NAMES = [
   'cto-adr',
   'architect-tech-spec',
@@ -37,10 +36,7 @@ const EXPECTED_SKILL_NAMES = [
   'cto-standards',
   'cto-harness-audit',
   'dev-task-plan',
-  'ui-design',
-  'ui-prototype',
   'maintainer',
-  'ui-handoff',
 ]
 
 /** 人设行数硬上限（方案 §8）。 */
@@ -98,7 +94,7 @@ function referencedPaths(content: string): string[] {
 
 describe('persona 渲染安全', () => {
   it('persona 不得包含 prompt 变量语法 {{ }}', () => {
-    for (const text of [CTO_PERSONA, DESIGNER_PERSONA]) {
+    for (const text of [CTO_PERSONA]) {
       expect(text).not.toContain('{{')
     }
   })

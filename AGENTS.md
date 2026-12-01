@@ -10,7 +10,7 @@ Skill + agent preset」，不是业务应用。
 - **原生单包**：不依赖任何外部 agent core 包；`dsh plugin add` 装本包即可。
 - **零工具**：本包不声明任何 tools 实现（无 `tools()`，也无 `toolNames` 字段）；能力由
   `cordis.patch.yml` 的 preset 组合 dsh 内置插件提供。
-- **零状态**：不写盘、不建资产目录、没有 bootstrap；10 个 Skill 只从包内 `skills/` 读取并注册。
+- **零状态**：不写盘、不建资产目录、没有 bootstrap；12 个 Skill 只从包内 `skills/` 读取并注册。
 - **只读 Skill**：Skill 正文不会被运行时改写。
 - **人设唯一来源**：`src/persona.ts` 的 `CTO_PERSONA`，由插件注入 **depth 0 根会话**；
   `preset-cto` 不挂 persona。
@@ -40,13 +40,14 @@ Skill + agent preset」，不是业务应用。
 
 1. **一个 profile 只装一个角色包**（pm / cto 双装会互相覆盖 default preset 与人设槽位）。
 2. `src/plugin.ts` / `src/firmware.ts` 与 `dsh-agent-dev`、`dsh-agent-pm` 同源：改一处必须三仓同改并各自跑测试。
-3. 角色包不做子 agent 编排，不挂 `tool-subagent`；跨角色协作走驿传派单。
-4. 十个技能的 `description` / `whenToUse` 必须互斥，不得出现其它技能名（防路由串线，
+3. 角色包不做子 agent 编排，不挂 `tool-subagent`；跨角色协作走驿传派单。界面设计已独立为
+   `dsh-agent-uiux` 包，本包不声明 `designer` preset。
+4. 十二个技能的 `description` / `whenToUse` 必须互斥，不得出现其它技能名（防路由串线，
    §10 L4′，`tests/domain.spec.ts` 机械校验）。
 5. **Skill 资产双向可追溯**：`references/` 与 `assets/` 下每个文件都必须在对应 `SKILL.md` 正文被点名；
    正文点名的路径也必须真实存在（`tests/domain.spec.ts` 断言）。
 6. **自检清单与计数同步**：`scripts/verify-install.mjs` 的 `EXPECTED_SKILLS` / `EXPECTED_ASSETS` /
-   `EXPECTED_REFERENCES` 是唯一真源，当前 37 项（10 SKILL + 11 assets + 16 references）；增删文件必须同步
+   `EXPECTED_REFERENCES` 是唯一真源，当前 43 项（12 SKILL + 13 assets + 18 references）；增删文件必须同步
    `tests/verify-install.spec.ts` 的计数断言与 README。
 7. frontmatter 只有 `name` / `description` / `whenToUse` 三个字段，单行扁平标量，`name` 必须等于目录名。
 8. 不在本仓库改 `dsh-agent-dev` / `dsh-domain` / `dsh-agent-pm`；不执行 `npm publish` / `pnpm publish`。
@@ -58,9 +59,9 @@ Skill + agent preset」，不是业务应用。
 | 命令 | 作用 | 成功判据 |
 |------|------|----------|
 | `pnpm typecheck` | `tsc --noEmit` | 退出码 0 |
-| `pnpm test` | `vitest run`（5 个 spec） | 141 passed、0 failed、0 skipped |
+| `pnpm test` | `vitest run`（6 个 spec） | 全部 passed、0 failed、0 skipped |
 | `pnpm build` | 清理 → 类型检查 → 编译 → 复制 patch | `dist-server/index.js` 与 `dist-server/cordis.patch.yml` 存在 |
-| `pnpm verify:install` | 包内 37 项资产自检 | 37 行 PASS、退出码 0 |
+| `pnpm verify:install` | 包内 43 项资产自检 | 43 行 PASS、退出码 0 |
 | `make check` | build → test → verify → pack | 全绿 |
 
 `verify:install` 默认检查包内 `skills/`，未安装也能全 PASS；`--assets <dir>` 只用于手工核查其它目录。

@@ -3,9 +3,9 @@
  *
  * 断言分三层：
  *   1. 外层形状：恰好一个 `insert` 条目，且**没有任何**直接挂在外层的覆盖条目；
- *   2. 插入顺序与身份：领域插件 / preset 注册表 / 唯一 preset，id 顺序固定；
- *   3. 工具面：恰好 17 项（角色资产 + 呈现方式 + echuan/task 子路径 + 8 个工具 + plan-mode 组 + workflow 组 + compaction 组），顺序固定；echuan 子路径用 leader（21 工具全量，含 product_create/update）；
- *   4. 工具面只允许 tool-todo、tool-subagent、tool-presentation 与 cordis:group 带 config，其余工具带 config 即失败（防误加覆盖）。
+ *   2. 插入顺序与身份：preset 注册表 / 唯一 preset，id 顺序固定；
+ *   3. 工具面：恰好 16 项（角色资产 + 呈现方式 + echuan/task 子路径 + 7 个工具 + plan-mode 组 + workflow 组 + compaction 组），顺序固定；echuan 子路径用 leader（21 工具全量，含 product_create/update）；
+ *   4. 工具面只允许 tool-todo、tool-subagent-fork、tool-presentation 与 cordis:group 带 config，其余工具带 config 即失败（防误加覆盖）。
  *
  * 结构断言一律走真实 YAML 解析（`yaml` 包），不用正则猜结构；只有「全文禁词」
  * 用源码扫描，因为它要覆盖注释等非结构位置。
@@ -18,7 +18,6 @@ import { parse } from 'yaml'
 const ROLE = 'cto'
 const REGISTRY_ID = 'agent-preset-registry'
 const PRESET_ID = 'preset-cto'
-const PRESET_DESIGNER = 'preset-designer'
 const REGISTRY_PACKAGE = '@deepseek-ai/dsh-agent-preset-registry'
 const PRESET_PACKAGE = '@deepseek-ai/dsh-agent-preset'
 
@@ -35,7 +34,6 @@ const EXPECTED_PLUGINS = [
   { id: 'tool-todo', name: '@deepseek-ai/dsh-tool-todo' },
   { id: 'tool-web', name: '@deepseek-ai/dsh-tool-web' },
   { id: 'tool-schedule', name: '@deepseek-ai/dsh-tool-schedule' },
-  { id: 'tool-subagent', name: '@deepseek-ai/dsh-tool-subagent' },
   { id: 'tool-subagent-fork', name: '@deepseek-ai/dsh-tool-subagent' },
   { id: 'tool-subagent-control', name: '@deepseek-ai/dsh-tool-subagent-control' },
   { id: 'planning', name: 'cordis:group' },
@@ -98,9 +96,9 @@ describe('cordis.patch.yml 外层形状', () => {
     expect(PATCH.filter((entry) => entry.id !== undefined)).toEqual([])
   })
 
-  it('insert 恰好三条，id 顺序固定（注册表 / cto / designer）', () => {
-    expect(INSERTED).toHaveLength(3)
-    expect(INSERTED.map((item) => item.id)).toEqual([REGISTRY_ID, PRESET_ID, PRESET_DESIGNER])
+  it('insert 恰好两条，id 顺序固定（注册表 / cto）', () => {
+    expect(INSERTED).toHaveLength(2)
+    expect(INSERTED.map((item) => item.id)).toEqual([REGISTRY_ID, PRESET_ID])
   })
 })
 
@@ -111,9 +109,9 @@ describe('cordis.patch.yml 插件身份', () => {
     expect(registries[0]?.name).toBe(REGISTRY_PACKAGE)
   })
 
-  it('恰好两个 @deepseek-ai/dsh-agent-preset 条目（cto / designer）', () => {
+  it('恰好一个 @deepseek-ai/dsh-agent-preset 条目（cto）', () => {
     const presets = INSERTED.filter((item) => item.name === PRESET_PACKAGE)
-    expect(presets.map((item) => item.id)).toEqual([PRESET_ID, PRESET_DESIGNER])
+    expect(presets.map((item) => item.id)).toEqual([PRESET_ID])
   })
 
   it('agent-preset-registry.default 是本角色 preset（主会话路径）', () => {
@@ -133,17 +131,17 @@ describe('cordis.patch.yml preset 配置', () => {
     expect((config.description as string).trim()).not.toBe('')
   })
 
-  it('preset-cto 的 plugins 恰好 17 项，id / name 顺序与契约一致', () => {
+  it('preset-cto 的 plugins 恰好 16 项，id / name 顺序与契约一致', () => {
     const plugins = presetPlugins()
-    expect(plugins).toHaveLength(17)
+    expect(plugins).toHaveLength(16)
     expect(plugins.map((item) => item.id)).toEqual(EXPECTED_PLUGINS.map((item) => item.id))
     expect(plugins.map((item) => item.name)).toEqual(EXPECTED_PLUGINS.map((item) => item.name))
   })
 
-  it('数量守卫：preset-cto 的 plugins 恰好 17 项', () => {
+  it('数量守卫：preset-cto 的 plugins 恰好 16 项', () => {
     const plugins = presetPlugins()
-    expect(plugins.length, `工具数不足 17（当前 ${plugins.length} 项）`).toBeGreaterThanOrEqual(17)
-    expect(plugins.length, `工具数超过 17（当前 ${plugins.length} 项）`).toBeLessThanOrEqual(17)
+    expect(plugins.length, `工具数不足 16（当前 ${plugins.length} 项）`).toBeGreaterThanOrEqual(16)
+    expect(plugins.length, `工具数超过 16（当前 ${plugins.length} 项）`).toBeLessThanOrEqual(16)
   })
 
   it('tool-presentation 固定 ptc 呈现方式', () => {
@@ -158,9 +156,9 @@ describe('cordis.patch.yml preset 配置', () => {
     expect(configOf(todo as PatchPlugin).allowParallelInProgress).toBe(false)
   })
 
-  it('除 tool-todo / tool-subagent / cordis:group 外不得带 config（防止误加覆盖）', () => {
+  it('除 tool-todo / tool-subagent-fork / tool-presentation / cordis:group 外不得带 config（防止误加覆盖）', () => {
     const groups = new Set(['planning', 'workflow', 'compaction'])
-    const withConfig = new Set(['tool-todo', 'tool-subagent', 'tool-subagent-fork', 'tool-presentation'])
+    const withConfig = new Set(['tool-todo', 'tool-subagent-fork', 'tool-presentation'])
     const others = presetPlugins().filter((item) => !withConfig.has(String(item.id)) && !groups.has(String(item.id)))
     expect(others.length).toBeGreaterThan(0)
     for (const item of others) {
@@ -168,12 +166,12 @@ describe('cordis.patch.yml preset 配置', () => {
     }
   })
 
-  it('工具面含 tool-web 与派发三件套', () => {
+  it('工具面含 tool-web 与 fork / control，不含 delegate 派发', () => {
     const ids = presetPlugins().map((item) => item.id)
     expect(ids).toContain('tool-web')
-    expect(ids).toContain('tool-subagent')
     expect(ids).toContain('tool-subagent-fork')
     expect(ids).toContain('tool-subagent-control')
+    expect(ids).not.toContain('tool-subagent')
     expect(ids).not.toContain('tool-subagent-list-agents')
   })
 })
@@ -187,29 +185,12 @@ describe('cordis.patch.yml 禁词', () => {
   })
 })
 
-describe('cordis.patch.yml designer preset', () => {
-  const designer = (): PatchPlugin => byId(PRESET_DESIGNER)
-
-  it('id / order / name / description 合规', () => {
-    const config = configOf(designer())
-    expect(config.id).toBe('designer')
-    expect(config.order).toBe(40)
-    expect(typeof config.name).toBe('string')
-    expect((config.name as string).trim()).not.toBe('')
-    expect(typeof config.description).toBe('string')
-  })
-
-  it('工具面只有 fs / bash / skill / todo + 角色资产，没有 git', () => {
-    const ids = (configOf(designer()).plugins as PatchPlugin[]).map((plugin) => plugin.id)
-    expect(ids).toEqual(['designer-assets', 'tool-fs', 'tool-bash', 'tool-skill', 'tool-todo'])
-    expect(ids.some((id) => String(id).includes('git'))).toBe(false)
-  })
-})
-
-describe('cordis.patch.yml cto 派发能力', () => {
-  it('delegate 指向 designer，maxDepth 2', () => {
-    const sub = presetPlugins().find((plugin) => plugin.id === 'tool-subagent')
-    expect(sub?.config).toMatchObject({ toolName: 'delegate', agentPreset: 'designer', maxDepth: 2 })
+describe('cordis.patch.yml 角色边界', () => {
+  it('不再声明 designer preset，也不挂 delegate（界面设计归 dsh-agent-uiux）', () => {
+    expect(INSERTED.some((item) => item.id === 'preset-designer')).toBe(false)
+    expect(presetPlugins().some((plugin) => plugin.id === 'tool-subagent')).toBe(false)
+    expect(SOURCE).not.toMatch(/preset-designer/)
+    expect(SOURCE).not.toMatch(/agentPreset:\s*designer/)
   })
 })
 

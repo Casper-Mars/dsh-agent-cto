@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-cto",
-  "version": "0.9.5",
+  "version": "0.10.0",
   "type": "module",
   "description": "技术决策者：决策、设计、评审、治理与任务拆解",
   "keywords": [
@@ -30,11 +30,7 @@
       "default": "./dist-server/assets.js"
     },
     "./cordis.patch.yml": "./cordis.patch.yml",
-    "./package.json": "./package.json",
-    "./assets/designer": {
-      "types": "./dist-server/types/assets-designer.d.ts",
-      "default": "./dist-server/assets-designer.js"
-    }
+    "./package.json": "./package.json"
   },
   "files": [
     "dist-server/**/*.js",
@@ -43,8 +39,7 @@
     "dist-server/cordis.patch.yml",
     "scripts/verify-install.mjs",
     "skills/",
-    "cordis.patch.yml",
-    "design-kit/"
+    "cordis.patch.yml"
   ],
   "dsh": {
     "bundle": {
@@ -62,14 +57,7 @@
     "verify:install": "node scripts/verify-install.mjs",
     "clean": "rm -rf dist dist-server",
     "prepublishOnly": "pnpm build",
-    "compat": "bash scripts/dsh-compat.sh",
-    "design:validate": "node design-kit/scripts/validate-tokens.mjs",
-    "design:css": "node design-kit/scripts/tokens-to-css.mjs",
-    "design:template": "node design-kit/scripts/build-template-tokens.mjs",
-    "design:shots": "node design-kit/scripts/screenshot.mjs",
-    "design:check": "node design-kit/scripts/check.mjs",
-    "design:sync": "node design-kit/scripts/sync-to-one.mjs",
-    "design:drift": "node design-kit/scripts/check-drift.mjs"
+    "compat": "bash scripts/dsh-compat.sh"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=4.0.5 <5.0.0",
