@@ -34,7 +34,7 @@
             config:
               mode: ptc
           - id: echuan-tools
-            name: dsh-echuan/tools/requester
+            name: dsh-echuan/tools/leader
           - id: task-tools
             name: dsh-agent-base/tools/task-leader
           - id: tool-fs

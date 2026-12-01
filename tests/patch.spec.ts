@@ -4,7 +4,7 @@
  * 断言分三层：
  *   1. 外层形状：恰好一个 `insert` 条目，且**没有任何**直接挂在外层的覆盖条目；
  *   2. 插入顺序与身份：领域插件 / preset 注册表 / 唯一 preset，id 顺序固定；
- *   3. 工具面：恰好 17 项（角色资产 + 呈现方式 + echuan/task 子路径 + 8 个工具 + plan-mode 组 + workflow 组 + compaction 组），顺序固定；
+ *   3. 工具面：恰好 17 项（角色资产 + 呈现方式 + echuan/task 子路径 + 8 个工具 + plan-mode 组 + workflow 组 + compaction 组），顺序固定；echuan 子路径用 leader（21 工具全量，含 product_create/update）；
  *   4. 工具面只允许 tool-todo、tool-subagent、tool-presentation 与 cordis:group 带 config，其余工具带 config 即失败（防误加覆盖）。
  *
  * 结构断言一律走真实 YAML 解析（`yaml` 包），不用正则猜结构；只有「全文禁词」
@@ -26,7 +26,7 @@ const PRESET_PACKAGE = '@deepseek-ai/dsh-agent-preset'
 const EXPECTED_PLUGINS = [
   { id: 'cto-assets', name: 'dsh-agent-cto/assets' },
   { id: 'tool-presentation', name: '@deepseek-ai/dsh-agent-tool-presentation' },
-  { id: 'echuan-tools', name: 'dsh-echuan/tools/requester' },
+  { id: 'echuan-tools', name: 'dsh-echuan/tools/leader' },
   { id: 'task-tools', name: 'dsh-agent-base/tools/task-leader' },
   { id: 'tool-fs', name: '@deepseek-ai/dsh-tool-fs' },
   { id: 'tool-bash', name: '@deepseek-ai/dsh-tool-bash' },
@@ -214,9 +214,9 @@ describe('cordis.patch.yml cto 派发能力', () => {
 })
 
 describe('工具面 preset 化', () => {
-  it('cto 挂 echuan requester + core task-leader', () => {
+  it('cto 挂 echuan leader 全量工具面 + core task-leader', () => {
     const names = presetPlugins().map((item) => item.name)
-    expect(names).toContain('dsh-echuan/tools/requester')
+    expect(names).toContain('dsh-echuan/tools/leader')
     expect(names).toContain('dsh-agent-base/tools/task-leader')
   })
 })
