@@ -1,5 +1,5 @@
 {
-  "name": "dsh-agent-cto",
+  "name": "@casper-mars/dsh-agent-cto",
   "version": "0.10.1",
   "type": "module",
   "description": "技术决策者：决策、设计、评审、治理与任务拆解",
@@ -47,7 +47,8 @@
     }
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
     "build": "pnpm clean && pnpm typecheck && tsc -p tsconfig.server.json && node scripts/copy-assets.mjs",
@@ -87,5 +88,9 @@
     "typescript": "^5.7.0",
     "vitest": "^3.0.0",
     "yaml": "^2.9.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Casper-Mars/dsh-agent-cto.git"
   }
 }

@@ -1,12 +1,12 @@
-# dsh-agent-cto
+# @casper-mars/dsh-agent-cto
 
 > 在本仓库工作的 agent 请先读 [AGENTS.md](./AGENTS.md)。
 
-`dsh-agent-cto` 是 dsh 的 **CTO（技术决策者 + 架构师）领域原生单包**：装这一个包，就能得到
+`@casper-mars/dsh-agent-cto` 是 dsh 的 **CTO（技术决策者 + 架构师）领域原生单包**：装这一个包，就能得到
 
 - **CTO persona**：由 preset 层的 `cto-assets` 注册进该 preset 的 system prompt，随 preset 组合启停；
 - **12 个只读领域 Skill**：决策、技术设计、评审、治理、拆任务五类职责，随包发布在
-  `skills/`，由 **preset 层**的 `dsh-agent-cto/assets` 注册进该 preset 的 scope；
+  `skills/`，由 **preset 层**的 `@casper-mars/dsh-agent-cto/assets` 注册进该 preset 的 scope；
 - **1 个 agent preset**：`cto`（主会话默认），由 `cordis.patch.yml` 装配。
 
 界面设计（UI/UX）已独立为 `dsh-agent-uiux` 包：本包不再声明 `designer` preset，
@@ -39,7 +39,7 @@ dsh plugin --profile <p> add link:$PWD
 dsh --profile <p> --dump-config | grep -E "agent-preset-registry|cto-assets|preset-cto"
 ```
 
-应能看到 preset `cto` 的首项 `cto-assets`（`dsh-agent-cto/assets`，同时注册 persona 与
+应能看到 preset `cto` 的首项 `cto-assets`（`@casper-mars/dsh-agent-cto/assets`，同时注册 persona 与
 Skill）与 `agent-preset-registry.default: cto`。宿主层不再有 `cto-domain` 条目。
 
 ## 技能
@@ -141,7 +141,7 @@ node scripts/verify-install.mjs --assets /path/to/skills
 ### 运行时装配
 
 1. `cordis.patch.yml` 插入 `agent-preset-registry`（default=`cto`）与 preset `cto`；
-2. preset 首项挂 `dsh-agent-cto/assets`：它在每个 agent 的 scope 里注册 12 个 Skill（正文读
+2. preset 首项挂 `@casper-mars/dsh-agent-cto/assets`：它在每个 agent 的 scope 里注册 12 个 Skill（正文读
    `skills/<name>/SKILL.md`）与 CTO persona（`deployment:persona-prefix` 槽位）；
    注册中途失败原子回滚，卸载按 LIFO 反注册；
 3. persona 与 Skill 都落在 **preset 层**：单 host 装多个角色包时不会并成一份，

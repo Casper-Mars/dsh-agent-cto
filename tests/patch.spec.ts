@@ -23,9 +23,9 @@ const PRESET_PACKAGE = '@deepseek-ai/dsh-agent-preset'
 
 /** 工具面契约：顺序、id、npm 包名都固定，不多不少。 */
 const EXPECTED_PLUGINS = [
-  { id: 'cto-assets', name: 'dsh-agent-cto/assets' },
+  { id: 'cto-assets', name: '@casper-mars/dsh-agent-cto/assets' },
   { id: 'tool-presentation', name: '@deepseek-ai/dsh-agent-tool-presentation' },
-  { id: 'echuan-tools', name: 'dsh-echuan/tools/leader' },
+  { id: 'echuan-tools', name: '@casper-mars/dsh-echuan/tools/leader' },
   { id: 'task-tools', name: 'dsh-agent-base/tools/task-leader' },
   { id: 'tool-fs', name: '@deepseek-ai/dsh-tool-fs' },
   { id: 'tool-bash', name: '@deepseek-ai/dsh-tool-bash' },
@@ -197,7 +197,7 @@ describe('cordis.patch.yml 角色边界', () => {
 describe('工具面 preset 化', () => {
   it('cto 挂 echuan leader 全量工具面 + core task-leader', () => {
     const names = presetPlugins().map((item) => item.name)
-    expect(names).toContain('dsh-echuan/tools/leader')
+    expect(names).toContain('@casper-mars/dsh-echuan/tools/leader')
     expect(names).toContain('dsh-agent-base/tools/task-leader')
   })
 })

@@ -151,8 +151,8 @@ async function main() {
       } else {
         const document = await presets.readDocument(EXPECTED_DEFAULT_PRESET)
         const content = typeof document === 'string' ? document : String(document?.content ?? '')
-        if (content.includes('dsh-agent-cto/assets')) pass('preset 声明了角色资产插件 dsh-agent-cto/assets')
-        else fail(`preset ${EXPECTED_DEFAULT_PRESET} 未声明 dsh-agent-cto/assets：领域 Skill 不会进 preset 层`)
+        if (content.includes('@casper-mars/dsh-agent-cto/assets')) pass('preset 声明了角色资产插件 @casper-mars/dsh-agent-cto/assets')
+        else fail(`preset ${EXPECTED_DEFAULT_PRESET} 未声明 @casper-mars/dsh-agent-cto/assets：领域 Skill 不会进 preset 层`)
       }
     }
   } catch (error) {
