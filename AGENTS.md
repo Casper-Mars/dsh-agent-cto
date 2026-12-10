@@ -18,8 +18,8 @@ Skill + agent preset」，不是业务应用。
   `cordis.patch.yml` 的 preset 组合 dsh 内置插件提供。
 - **零状态**：不写盘、不建资产目录、没有 bootstrap；12 个 Skill 只从包内 `skills/` 读取并注册。
 - **只读 Skill**：Skill 正文不会被运行时改写。
-- **知识层**：`Wiki/` 只放"从代码里读不出来的东西"（为什么这样设计、边界在哪、别碰哪儿），入口
-  `Wiki/index.md`。锚点写成 `文件#符号`，不写行号（行号必然漂移）。`Wiki/` 不进 npm 包
+- **知识层**：`wiki/` 只放"从代码里读不出来的东西"（为什么这样设计、边界在哪、别碰哪儿），入口
+  `wiki/index.md`。锚点写成 `文件#符号`，不写行号（行号必然漂移）。`wiki/` 不进 npm 包
   （`package.json` 的 `files` 白名单不含它），也不注册成 Skill——那是每轮上下文成本，知识页必须按需读。
 - **人设唯一来源**：`src/persona.ts` 的 `CTO_PERSONA`，由 preset 层的 `cto-assets`
   （`src/assets.ts`）注册进 preset scope 的 `deployment:persona-prefix` 槽位，随 preset 组合启停；
@@ -42,7 +42,7 @@ Skill + agent preset」，不是业务应用。
 | 随包文件 | `skills/<name>/assets/`、`skills/<name>/references/` | 只放被该 `SKILL.md` 引用的模板与参考文档；新增 / 删除必须同步自检清单 |
 | Skill 元数据 | `src/domain.ts` | 增删技能时改，`dir` 一律 `import.meta.url` 推导 |
 | 人设 | `src/persona.ts` | 只改文案，不改导出名，≤ 90 行 |
-| 业务知识 | `Wiki/<类型>/*.md` | 只写代码里读不出来的东西；每页必须在 `Wiki/index.md` 挂一行；锚点用 `文件#符号`，不许用行号 |
+| 业务知识 | `wiki/<类型>/*.md` | 只写代码里读不出来的东西；每页必须在 `wiki/index.md` 挂一行；锚点用 `文件#符号`，不许用行号 |
 | 插件行为 | `src/plugin.ts` | 注册 / 回滚 / 人设生命周期 |
 | Skill 加载 | `src/firmware.ts` | 只解析 `name` / `description` / `whenToUse`，无副作用 |
 | 装配 | `cordis.patch.yml` | preset 与默认值，`id`/`name`/`inject` 必须与 `src/plugin.ts` 一致 |
@@ -64,9 +64,9 @@ Skill + agent preset」，不是业务应用。
 8. 不在本仓库改 `dsh-agent-dev` / `dsh-domain` / `dsh-agent-pm`；不执行 `npm publish` / `pnpm publish`。
 9. 交付前跑 `pnpm typecheck`、`pnpm test`、`pnpm build`、`pnpm verify:install`、`pnpm lint:wiki`；
    不得用 skip / todo 掩盖失败。
-10. **改代码要同 commit 更新对应 Wiki 页**：`src/assets.ts` → `Wiki/modules/preset-assembly.md` +
-   `Wiki/concepts/persona-slot.md`；`src/plugin.ts` / `src/firmware.ts` → `Wiki/pitfalls/three-repo-sync.md`；
-   `cordis.patch.yml` → `Wiki/modules/preset-assembly.md`；`src/persona.ts` 的说明性段落 → 同时核对本节与 §1。
+10. **改代码要同 commit 更新对应 wiki 页**：`src/assets.ts` → `wiki/modules/preset-assembly.md` +
+   `wiki/concepts/persona-slot.md`；`src/plugin.ts` / `src/firmware.ts` → `wiki/pitfalls/three-repo-sync.md`；
+   `cordis.patch.yml` → `wiki/modules/preset-assembly.md`；`src/persona.ts` 的说明性段落 → 同时核对本节与 §1。
    `lint:wiki` 只查锚点是否还存在，查不出"描述过时"，所以这一条靠人，不靠脚本。
 
 ## 5. 常用命令
@@ -77,7 +77,7 @@ Skill + agent preset」，不是业务应用。
 | `pnpm test` | `vitest run`（6 个 spec） | 全部 passed、0 failed、0 skipped |
 | `pnpm build` | 清理 → 类型检查 → 编译 → 复制 patch | `dist-server/index.js` 与 `dist-server/cordis.patch.yml` 存在 |
 | `pnpm verify:install` | 包内 43 项资产自检 | 43 行 PASS、退出码 0 |
-| `pnpm lint:wiki` | `Wiki/` 锚点存活 + 索引双向一致 + 大小写唯一 | 全部 PASS、锚点计数正常、退出码 0 |
+| `pnpm lint:wiki` | `wiki/` 锚点存活 + 索引双向一致 + 大小写唯一 | 全部 PASS、锚点计数正常、退出码 0 |
 | `make check` | build → test → verify → pack | 全绿 |
 
 `verify:install` 默认检查包内 `skills/`，未安装也能全 PASS；`--assets <dir>` 只用于手工核查其它目录。

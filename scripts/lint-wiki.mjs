@@ -5,7 +5,7 @@
  * 查四件事，任一不过即以非零退出：
  *   1. 锚点存活：`文件#符号` 里的文件存在，且文件里能找到该符号字面量；
  *   2. 索引双向一致：除 index.md 外每页都在 index.md 里挂一行，且每行链接都指向真实存在的页；
- *   3. 大小写唯一：仓库根不允许存在小写 `wiki/`（大小写不敏感文件系统会与 `Wiki/` 撞车）；
+ *   3. 大小写唯一：知识层目录固定为小写 `wiki/`，仓库根不允许出现其它大小写变体；
  *   4. 每页有 `# ` 一级标题。
  *
  * 只认 `文件#符号`，不认行号：行号必然随代码漂移，符号名不会。
@@ -15,7 +15,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const WIKI = join(ROOT, 'Wiki')
+const WIKI = join(ROOT, 'wiki')
 const INDEX = join(WIKI, 'index.md')
 
 /** 反引号包裹的 path#symbol 才算锚点，避免正文里的巧合被当成锚点。 */
@@ -37,17 +37,18 @@ function collectMarkdown(dir, acc = []) {
 }
 
 if (!existsSync(WIKI) || !statSync(WIKI).isDirectory()) {
-  console.error('Wiki/ 不存在')
+  console.error('wiki/ 不存在')
   process.exit(1)
 }
 
-  // 大小写敏感的文件系统上 'wiki' 与 'Wiki' 是两个目录；大小写不敏感的盘上它们会互相覆盖。
-// 这里比对真实目录名，不能靠 existsSync('wiki')——在大小写不敏感的盘上那永远为真。
-const wikiTwins = readdirSync(ROOT).filter((name) => name.toLowerCase() === 'wiki' && name !== 'Wiki')
+// 知识层目录名固定小写。大小写不敏感的文件系统上 'wiki' 与 'Wiki' 是同一个目录，
+// 但 checkout 到大小写敏感的机器（Linux CI）就会变成两个——所以这里比对真实目录名，
+// 而不是靠 existsSync 判断某个拼写是否存在。
+const wikiTwins = readdirSync(ROOT).filter((name) => name.toLowerCase() === 'wiki' && name !== 'wiki')
 if (wikiTwins.length > 0) {
-  fail('仓库根存在第二个 wiki 目录：' + wikiTwins.join(', ') + '（与 Wiki/ 撞车，大小写不敏感的文件系统会互相覆盖）')
+  fail('仓库根出现了非小写的 wiki 目录：' + wikiTwins.join(', ') + '（约定只有 wiki/）')
 } else {
-  pass('大小写唯一：只有 Wiki/，没有其它大小写变体')
+  pass('目录名规范：只有小写 wiki/')
 }
 
 const toRepoPath = (file) => relative(ROOT, file).split('\\').join('/')
@@ -101,7 +102,7 @@ if (!existsSync(INDEX)) {
     else fail('index 链接失效：' + target + ' 指向的页不存在')
   }
   for (const page of pages) {
-    if (page === 'Wiki/index.md') continue
+    if (page === 'wiki/index.md') continue
     if (listed.has(page)) continue
     fail('孤儿页：' + page + ' 没有挂进 Wiki/index.md')
   }

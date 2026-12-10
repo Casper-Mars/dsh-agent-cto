@@ -14,10 +14,10 @@
 
 ## 现在怎么防
 
-1. `make check` 里的 `lint:wiki` 校验 Wiki 页里的锚点（`文件#符号`）是否还存在。它治不了语义漂移，但能治"引用的东西已经没了"。
-2. 改 `src/assets.ts`、`src/plugin.ts`、`src/domain.ts`、`src/persona.ts`、`cordis.patch.yml` 时，必须同 commit 检查 AGENTS.md §1 与对应 Wiki 页是否还成立。
+1. `make check` 里的 `lint:wiki` 校验 wiki 页里的锚点（`文件#符号`）是否还存在。它治不了语义漂移，但能治"引用的东西已经没了"。
+2. 改 `src/assets.ts`、`src/plugin.ts`、`src/domain.ts`、`src/persona.ts`、`cordis.patch.yml` 时，必须同 commit 检查 AGENTS.md §1 与对应 wiki 页是否还成立。
 3. 本页就是这条规矩的证据：把事故写下来，比加一句"注意同步"有用。
 
 ## 教训
 
-schema 层过期比知识页过期更严重：知识页错了是知识不准，AGENTS.md 错了是 agent 按错的地契干活。所以宁可让说明性文字少写，也不要写那些改代码时没人会想起的细节——细节该放在 Wiki 页里，那里有锚点会红。
+schema 层过期比知识页过期更严重：知识页错了是知识不准，AGENTS.md 错了是 agent 按错的地契干活。所以宁可让说明性文字少写，也不要写那些改代码时没人会想起的细节——细节该放在 wiki 页里，那里有锚点会红。

@@ -22,4 +22,4 @@ persona 跟着 preset 组合同生共死：切 preset 时旧 scope 销毁、新�
 
 ## 与"进场规程"的关系
 
-persona 正文里有一条「拿到涉及某个代码仓库的任务，先读仓库根 AGENTS.md」。它是 persona（schema 的下发载体），不是 Wiki；两套东西的分工是：persona 定行为，AGENTS.md 定本仓库的硬规则，本目录定业务知识。
+persona 正文里有一条「拿到涉及某个代码仓库的任务，先读仓库根 AGENTS.md」。它是 persona（schema 的下发载体），不是 wiki；两套东西的分工是：persona 定行为，AGENTS.md 定本仓库的硬规则，本目录定业务知识。
