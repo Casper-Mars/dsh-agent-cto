@@ -2,6 +2,12 @@
 
 面向在本仓库工作的 agent 的硬规则。人类安装与使用说明见 [README.md](./README.md)。
 
+## 0. 进场（任何 agent 先做这一步）
+
+1. 先把本文件读完再动手。本文件的规则优先于 agent 自带的通用规则；发现冲突时在这里写明冲突点，不默默按自己的来。
+2. 按 [§3](#3-分层谁能改什么) 只改自己那一层，不顺手重构别的层。
+3. 交付前跑完 [§5](#5-常用命令) 的命令，不得用 skip / todo 掩盖失败。
+
 ## 1. 这个仓库是什么
 
 `@casper-mars/dsh-agent-cto` 是 dsh 的 CTO（技术决策者 + 架构师）领域**原生单包**，产物是「人设 + 只读
@@ -12,8 +18,9 @@ Skill + agent preset」，不是业务应用。
   `cordis.patch.yml` 的 preset 组合 dsh 内置插件提供。
 - **零状态**：不写盘、不建资产目录、没有 bootstrap；12 个 Skill 只从包内 `skills/` 读取并注册。
 - **只读 Skill**：Skill 正文不会被运行时改写。
-- **人设唯一来源**：`src/persona.ts` 的 `CTO_PERSONA`，由插件注入 **depth 0 根会话**；
-  `preset-cto` 不挂 persona。
+- **人设唯一来源**：`src/persona.ts` 的 `CTO_PERSONA`，由 preset 层的 `cto-assets`
+  （`src/assets.ts`）注册进 preset scope 的 `deployment:persona-prefix` 槽位，随 preset 组合启停；
+  宿主层 `src/plugin.ts`（`cto-domain`）不再注入 persona，误挂宿主层只 warn。
 - **环境基线**：dsh `>=0.2.1-rc.2 <0.3.0`（已验证 `0.2.1-rc.2` 与 `0.2.2-rc.1`）、Node ≥ `22.19.0`、pnpm ≥ `11.7.0`。
   兼容范围**唯一真源**是 `package.json` 的 `engines.dsh`；放宽/收缩前必须 `pnpm compat <版本>` 实测。
 
