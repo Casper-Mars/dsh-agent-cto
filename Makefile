@@ -7,7 +7,7 @@ SHELL := /bin/bash
 STAGE := pnpm stage publish --access public
 MAIN_BRANCH := main
 
-.PHONY: help install build test verify pack check stage-dry publish clean
+.PHONY: help install build test verify lint-wiki pack check stage-dry publish clean
 
 help: ## 列出所有目标与说明
 	@echo "dsh-agent-cto —— 可用目标："
@@ -28,10 +28,13 @@ test: ## pnpm test（vitest run）
 verify: ## pnpm verify:install（校验包内 skills/）
 	pnpm verify:install
 
+lint-wiki: ## pnpm lint:wiki（校验 Wiki/ 锚点与索引一致性）
+	pnpm lint:wiki
+
 pack: ## npm pack --dry-run（查看发布内容清单）
 	npm pack --dry-run
 
-check: build test verify pack ## 本地验收：build → test → verify → pack
+check: build test verify lint-wiki pack ## 本地验收：build → test → verify → lint-wiki → pack
 	@echo "✅ check 全部通过"
 
 stage-dry: ## 演练暂存发布（--dry-run，不上传）
