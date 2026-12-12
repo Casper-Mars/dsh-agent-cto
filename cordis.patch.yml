@@ -40,7 +40,7 @@
           - id: echuan-tools
             name: '@casper-mars/dsh-echuan/tools/leader'
           - id: task-tools
-            name: dsh-agent-base/tools/task-leader
+            name: '@casper-mars/dsh-agent-base/tools/task-leader'
           - id: tool-fs
             name: '@deepseek-ai/dsh-tool-fs'
           - id: tool-bash

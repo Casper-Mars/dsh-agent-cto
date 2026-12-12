@@ -26,7 +26,7 @@ const EXPECTED_PLUGINS = [
   { id: 'cto-assets', name: '@casper-mars/dsh-agent-cto/assets' },
   { id: 'tool-presentation', name: '@deepseek-ai/dsh-agent-tool-presentation' },
   { id: 'echuan-tools', name: '@casper-mars/dsh-echuan/tools/leader' },
-  { id: 'task-tools', name: 'dsh-agent-base/tools/task-leader' },
+  { id: 'task-tools', name: '@casper-mars/dsh-agent-base/tools/task-leader' },
   { id: 'tool-fs', name: '@deepseek-ai/dsh-tool-fs' },
   { id: 'tool-bash', name: '@deepseek-ai/dsh-tool-bash' },
   { id: 'tool-jobs', name: '@deepseek-ai/dsh-tool-jobs' },
@@ -198,6 +198,6 @@ describe('工具面 preset 化', () => {
   it('cto 挂 echuan leader 全量工具面 + core task-leader', () => {
     const names = presetPlugins().map((item) => item.name)
     expect(names).toContain('@casper-mars/dsh-echuan/tools/leader')
-    expect(names).toContain('dsh-agent-base/tools/task-leader')
+    expect(names).toContain('@casper-mars/dsh-agent-base/tools/task-leader')
   })
 })
